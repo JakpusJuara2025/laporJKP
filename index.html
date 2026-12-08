@@ -1,32 +1,42 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lapor Langsung Telkomsel Jakarta Pusat</title>
+<title>Laporan Langsung Pelanggan Telkomsel Jakarta Pusat</title>
 <style>
-  :root { color-scheme: light dark; --bg: #fff; --teks: #17212b; --aksi: #b4121b; }
+  :root { color-scheme: light dark; --bg: #fff; --teks: #17212b; --merah: #c4121f; }
   @media (prefers-color-scheme: dark) { :root { --bg: #17212b; --teks: #f2f5f7; } }
-  body { margin: 0; padding: 32px 20px; background: var(--bg); color: var(--teks);
-         font: 17px/1.5 system-ui, sans-serif; }
-  main { max-width: 420px; margin: auto; }
-  h1 { font-size: 26px; line-height: 1.25; }
-  button { width: 100%; padding: 16px; border: 0; border-radius: 8px;
-           background: var(--aksi); color: #fff; font: 600 17px system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--teks); font: 17px/1.55 system-ui, sans-serif; }
+  header { background: var(--merah); color: #fff; padding: 40px 20px 32px; }
+  header div, main { max-width: 440px; margin: auto; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.2; }
+  header p { margin: 12px 0 0; }
+  main { padding: 24px 20px; }
+  li { margin-bottom: 10px; }
+  button { width: 100%; margin-top: 12px; padding: 18px; border: 0; border-radius: 10px;
+           background: var(--merah); color: #fff; font: 700 18px system-ui, sans-serif; cursor: pointer; }
   button:disabled { opacity: .6; }
+  small { display: block; margin-top: 16px; }
 </style>
 </head>
 <body>
+<header><div>
+  <h1>Laporan Langsung Pelanggan Telkomsel Jakarta Pusat</h1>
+  <p>Ada gangguan layanan? Laporkan di sini.</p>
+</div></header>
 <main>
-  <h1>Lapor Langsung Pelanggan Telkomsel Jakarta Pusat</h1>
-  <p>Ada gangguan layanan? Pastikan Anda berada di lokasi gangguan, tekan tombol di bawah, lalu pilih &ldquo;Izinkan&rdquo;.</p><p>Data dan lokasi Anda digunakan untuk menangani laporan ini.</p>
+  <ol>
+    <li>Pastikan Anda berada di lokasi gangguan.</li>
+    <li>Tekan tombol di bawah, lalu pilih “Izinkan”.</li>
+    <li>Isi formulir, lalu tekan “Kirim”.</li>
+  </ol>
   <button id="tombol">Lapor Gangguan Sekarang</button>
   <p id="status" role="status"></p>
+  <small>Data dan lokasi Anda digunakan untuk menangani laporan ini.</small>
 </main>
 <script>
-  // Tempel PREFILL_URL dari log setupForm()
   const PREFILL_URL = "https://docs.google.com/forms/d/e/1FAIpQLScMGGxCvBk1FxfiNr3l7ywZJ1izHwy_p7CXQeEWyQgmHAKwuQ/viewform?usp=pp_url&entry.648342139=-6.111111&entry.1165946555=106.222222";
-
   const tombol = document.getElementById("tombol");
   const status = document.getElementById("status");
 
@@ -36,7 +46,6 @@
   }
 
   tombol.onclick = () => {
-    if (!PREFILL_URL) return gagal("Link form belum dipasang oleh admin.");
     if (!navigator.geolocation) return gagal("Browser ini tidak mendukung lokasi. Buka dengan Chrome atau Safari.");
     tombol.disabled = true;
     status.textContent = "Mencari lokasi…";
@@ -55,6 +64,3 @@
 </script>
 </body>
 </html>
-
-
-
