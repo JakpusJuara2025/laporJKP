@@ -1,0 +1,58 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapor Keluhan: Kirim Lokasi</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fff; --teks: #17212b; --aksi: #b4121b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #17212b; --teks: #f2f5f7; } }
+  body { margin: 0; padding: 32px 20px; background: var(--bg); color: var(--teks);
+         font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 420px; margin: auto; }
+  h1 { font-size: 26px; line-height: 1.25; }
+  button { width: 100%; padding: 16px; border: 0; border-radius: 8px;
+           background: var(--aksi); color: #fff; font: 600 17px system-ui, sans-serif; }
+  button:disabled { opacity: .6; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kirim lokasi gangguan</h1>
+  <p>Berdirilah di lokasi layanan yang terganggu, lalu tekan tombol dan pilih “Izinkan”.</p>
+  <button id="tombol">Kirim lokasi dan isi laporan</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  // Tempel PREFILL_URL dari log setupForm()
+  const PREFILL_URL = "https://docs.google.com/forms/d/e/1FAIpQLScMGGxCvBk1FxfiNr3l7ywZJ1izHwy_p7CXQeEWyQgmHAKwuQ/viewform?usp=pp_url&entry.648342139=-6.111111&entry.1165946555=106.222222";
+
+  const tombol = document.getElementById("tombol");
+  const status = document.getElementById("status");
+
+  function gagal(pesan) {
+    status.textContent = pesan;
+    tombol.disabled = false;
+  }
+
+  tombol.onclick = () => {
+    if (!PREFILL_URL) return gagal("Link form belum dipasang oleh admin.");
+    if (!navigator.geolocation) return gagal("Browser ini tidak mendukung lokasi. Buka dengan Chrome atau Safari.");
+    tombol.disabled = true;
+    status.textContent = "Mencari lokasi…";
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        location.href = PREFILL_URL
+          .replace("-6.111111", p.coords.latitude.toFixed(6))
+          .replace("106.222222", p.coords.longitude.toFixed(6));
+      },
+      (e) => gagal(e.code === 1
+        ? "Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan browser, lalu coba lagi."
+        : "Lokasi belum ditemukan. Nyalakan GPS, lalu coba lagi."),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+  };
+</script>
+</body>
+</html>
+
