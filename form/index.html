@@ -12,14 +12,16 @@
     :root { --bg: #12141b; --kartu: #1d202b; --teks: #f4f5f8; --redup: #b4b9c8; --garis: #3a3f4f; }
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--teks); font: 500 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif; }
   header { text-align: center; color: #fff; padding: 32px 20px 72px; border-radius: 0 0 32px 32px;
     background: repeating-radial-gradient(circle at 50% 90px, transparent 0 69px, rgba(255,255,255,.09) 70px 72px),
                 linear-gradient(160deg, #e01b2b, #8f0a15); }
-  .logo { display: block; width: 220px; max-width: 75%; margin: 0 auto 20px; padding: 12px; background: #fff; border-radius: 18px; }
+  .logo { display: block; width: 260px; max-width: 80%; height: auto; margin: 0 auto 20px; padding: 12px; background: #fff; border-radius: 18px; }
   h1 { max-width: 440px; margin: 0 auto; font-size: 26px; font-weight: 800; line-height: 1.25; }
   header p { margin: 10px 0 0; opacity: .92; }
   main { max-width: 480px; margin: -44px auto 0; padding: 0 16px 150px; }
+  main.hal1 { padding-bottom: 40px; }
   .kartu { margin-bottom: 14px; padding: 18px; background: var(--kartu); border-radius: 20px; box-shadow: 0 8px 24px rgba(125,7,20,.14); }
   h2 { margin: 0 0 12px; font-size: 17px; font-weight: 800; }
   label.f { display: block; margin-bottom: 14px; font-weight: 800; font-size: 14px; }
@@ -36,11 +38,11 @@
   .chip span { display: block; padding: 12px; text-align: center; border: 1.5px solid var(--garis); border-radius: 12px; font-weight: 800; cursor: pointer; }
   .chip input:checked + span { background: var(--merah); border-color: var(--merah); color: #fff; }
   .chip input:focus-visible + span { outline: 3px solid rgba(211,18,31,.35); }
-  .tombol2 { width: 100%; padding: 14px; border: 2px solid var(--merah); border-radius: 12px; background: transparent; color: var(--merah);
-    font: 800 16px "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; }
-  #infoLokasi { margin: 10px 0 0; font-size: 14px; }
-  #infoLokasi.ok { color: var(--hijau); font-weight: 800; }
-  #infoLokasi.gagal { color: #d3302f; }
+  .tombol2 { width: 100%; padding: 16px; border: 0; border-radius: 999px; color: #fff; cursor: pointer;
+    background: linear-gradient(90deg, #e3182a, #a50b1a); font: 800 18px "Plus Jakarta Sans", system-ui, sans-serif; }
+  #infoLokasi { margin: 12px 0 0; font-size: 14px; }
+  #infoLokasi.gagal { color: #d3302f; font-weight: 800; }
+  #okLokasi { margin: 0 0 14px; color: var(--hijau); font-size: 14px; font-weight: 800; text-align: center; }
   .jebakan { position: absolute; left: -9999px; height: 0; width: 0; opacity: 0; }
   .bawah { position: fixed; inset: auto 0 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
     background: var(--kartu); box-shadow: 0 -8px 24px rgba(0,0,0,.12); text-align: center; }
@@ -51,7 +53,6 @@
   #kirim:disabled { opacity: .6; }
   .tutup { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 40px;
     background: rgba(125,7,20,.95); color: #fff; text-align: center; }
-  .tutup[hidden] { display: none; }
   .pin { position: relative; font-size: 56px; }
   .pin i { position: absolute; inset: -20px; border: 3px solid #fff; border-radius: 50%; opacity: 0; }
   #sukses { display: none; max-width: 480px; margin: -44px auto 0; padding: 0 16px 40px; text-align: center; }
@@ -80,25 +81,28 @@
 </style>
 </head>
 <body>
-<img src="logo.jpg" alt="Logo Laporan Pelanggan JKP" style="display:block;width:280px;max-width:80%;height:auto;object-fit:contain;mix-blend-mode:multiply;mix-blend-mode:multiply;margin:16px auto;">
 <header>
+  <img class="logo" src="logo.jpg" alt="Logo Laporan Pelanggan JKP">
   <h1>Laporan Gangguan IndiHome Jakarta Pusat</h1>
-  <p>Isi data di bawah. Petugas kami akan menghubungi Anda.</p>
+  <p id="subjudul">Kirim lokasi Anda dulu untuk mulai membuat laporan.</p>
 </header>
 
-<main id="isi">
-  <form id="form" novalidate autocomplete="on">
+<main id="isi" class="hal1">
+  <!-- HALAMAN 1: kirim lokasi -->
+  <section class="kartu" id="halaman1">
+    <h2>📍 Kirim lokasi</h2>
+    <p style="margin:0 0 14px;color:var(--redup);font-size:14px">Pastikan Anda berada di lokasi gangguan, lalu tekan tombol dan pilih “Izinkan”. Form laporan akan terbuka setelah lokasi terkirim.</p>
+    <button type="button" class="tombol2" id="btnLokasi">Kirim lokasi</button>
+    <p id="infoLokasi" role="status"></p>
+  </section>
+
+  <!-- HALAMAN 2: form pertanyaan -->
+  <form id="form" novalidate autocomplete="on" hidden>
     <input class="jebakan" id="situs" name="situs" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="okLokasi" role="status"></p>
 
     <section class="kartu">
-      <h2>📍 1. Bagikan lokasi</h2>
-      <p style="margin:0 0 12px;color:var(--redup);font-size:14px">Pastikan Anda berada di lokasi, lalu tekan tombol dan pilih “Izinkan”.</p>
-      <button type="button" class="tombol2" id="btnLokasi">Ambil lokasi saya</button>
-      <p id="infoLokasi" role="status">Lokasi belum diambil.</p>
-    </section>
-
-    <section class="kartu">
-      <h2>👤 2. Data pelanggan</h2>
+      <h2>👤 1. Data pelanggan</h2>
       <label class="f" id="b-id">ID Pelanggan / ID IndiHome
         <span class="ket">Pastikan nomor ID-nya benar.</span>
         <input type="text" id="id" inputmode="numeric" autocomplete="off" maxlength="20">
@@ -121,7 +125,7 @@
     </section>
 
     <section class="kartu">
-      <h2>🛠️ 3. Gangguan</h2>
+      <h2>🛠️ 2. Gangguan</h2>
       <div class="f" id="b-layanan">
         <b>Layanan Terganggu</b>
         <div class="pilihan">
@@ -153,7 +157,7 @@
   </div>
 </section>
 
-<div class="bawah" id="bawah">
+<div class="bawah" id="bawah" hidden>
   <p id="pesan" role="alert"></p>
   <button type="button" id="kirim">Kirim Laporan</button>
 </div>
@@ -167,25 +171,35 @@
   let kunci = null;   // dipakai ulang saat mencoba kirim lagi, agar laporan tidak dobel
 
   function tutup(tampil, teks) { $("radar").hidden = !tampil; if (teks) $("teksTutup").textContent = teks; }
-
   function infoLokasi(teks, kelas) { const e = $("infoLokasi"); e.textContent = teks; e.className = kelas || ""; }
+
+  // Pindah ke halaman 2 (form) hanya setelah lokasi berhasil didapat
+  function bukaForm(akurasi) {
+    $("halaman1").hidden = true;
+    $("form").hidden = false;
+    $("bawah").hidden = false;
+    $("isi").classList.remove("hal1");
+    $("subjudul").textContent = "Isi data di bawah. Petugas kami akan menghubungi Anda.";
+    $("okLokasi").textContent = "✓ Lokasi terkirim (akurasi ± " + akurasi + " m)";
+    window.scrollTo(0, 0);
+  }
 
   $("btnLokasi").onclick = () => {
     if (!navigator.geolocation) return infoLokasi("Browser tidak mendukung lokasi. Buka dengan Chrome atau Safari.", "gagal");
+    infoLokasi("");
     tutup(true, "Mencari lokasi Anda…");
     navigator.geolocation.getCurrentPosition(
       (p) => {
         lokasi = { lat: p.coords.latitude, lng: p.coords.longitude };
         tutup(false);
-        infoLokasi("✓ Lokasi terdeteksi (akurasi ± " + Math.round(p.coords.accuracy) + " m)", "ok");
-        $("btnLokasi").textContent = "Ambil ulang lokasi";
-        $("pesan").textContent = "";
+        bukaForm(Math.round(p.coords.accuracy));
       },
       (e) => {
         tutup(false);
+        $("btnLokasi").textContent = "Kirim lokasi lagi";
         infoLokasi(e.code === 1
-          ? "Izin lokasi ditolak. Aktifkan di pengaturan browser, lalu coba lagi."
-          : "Lokasi belum ditemukan. Nyalakan GPS, lalu coba lagi.", "gagal");
+          ? "Izin lokasi ditolak, jadi laporan belum bisa dilanjutkan. Tekan ikon gembok di samping alamat situs, ubah Lokasi menjadi Izinkan, lalu tekan Kirim lokasi lagi."
+          : "Lokasi belum ditemukan. Nyalakan GPS, lalu tekan Kirim lokasi lagi.", "gagal");
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
@@ -210,7 +224,7 @@
   $("kirim").onclick = async () => {
     const tombol = $("kirim"), pesan = $("pesan");
     pesan.textContent = "";
-    if (!lokasi) { pesan.textContent = "Ambil lokasi Anda dulu (langkah 1)."; $("btnLokasi").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (!lokasi) { location.reload(); return; }
     if (!periksa()) { pesan.textContent = "Periksa kolom yang bertanda merah."; const s = document.querySelector(".salah"); if (s) s.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
 
     kunci = kunci || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(16).slice(2));
@@ -231,7 +245,7 @@
       const hasil = await res.json();
       if (!hasil.ok) throw new Error(hasil.pesan || "Gagal mengirim.");
       $("noTiket").textContent = hasil.tiket;
-      $("isi").style.display = "none"; $("bawah").style.display = "none";
+      $("isi").style.display = "none"; $("bawah").hidden = true;
       $("sukses").style.display = "block"; window.scrollTo(0, 0);
       kunci = null;
     } catch (e) {
@@ -250,4 +264,3 @@
 </script>
 </body>
 </html>
-
